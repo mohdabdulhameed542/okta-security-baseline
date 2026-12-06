@@ -100,3 +100,15 @@ def test_missing_environment_variable(
     result = capsys.readouterr()
     assert result.out == ""
     assert f"set {name}" in result.err
+
+
+def test_or_filter_is_sent_unchanged(okta_env: None) -> None:
+    expression = (
+        '(eventType eq "user.mfa.factor.reset_all" or eventType eq "user.mfa.factor.deactivate")'
+        ' and outcome.result eq "SUCCESS"'
+    )
+    with patch("urllib.request.urlopen", side_effect=[nullcontext(_page())]) as urlopen:
+        assert main(["--filter", expression]) == 0
+
+    request = urlopen.call_args.args[0]
+    assert parse_qs(urlsplit(request.full_url).query) == {"filter": [expression]}

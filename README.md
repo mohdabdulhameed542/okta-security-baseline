@@ -17,7 +17,7 @@ for dir in modules/okta-baseline examples/basic; do
   tflint --chdir="$dir"
 done
 
-python3.12 -m venv .venv
+python3 -m venv .venv
 . .venv/bin/activate
 python -m pip install -r requirements-dev.txt
 ruff check
@@ -53,10 +53,13 @@ Use a recent time range for your org. `--limit` sets the page size, not the tota
 
 ## Requirements and permissions
 
-- Local checks need Terraform, TFLint, Python 3.12, and the packages in `requirements-dev.txt`. The query script uses only the Python standard library.
+- Local checks need Terraform 1.6 or later, TFLint, Python 3.12 or later, and the packages in `requirements-dev.txt`. The query script uses only the Python standard library.
 - Terraform plan and apply and live log queries need a real Okta Identity Engine org.
-- Terraform uses an API service app with the OAuth 2.0 client credentials flow. Register the public key on the app and supply the private key to Terraform. Request only the scopes granted to the app and needed for the managed configuration. See [Okta's Terraform access guide](https://developer.okta.com/docs/guides/terraform-design-access-security/main/) and the [provider authentication docs](https://raw.githubusercontent.com/okta/terraform-provider-okta/master/docs/index.md).
-- [Okta's scope catalog](https://developer.okta.com/docs/api/oauth2/) lists `okta.policies.manage`, `okta.networkZones.manage`, `okta.groups.manage`, `okta.roles.manage`, `okta.behaviors.manage`, `okta.threatInsights.manage`, and `okta.authenticators.manage`. It also lists `okta.policies.read`, `okta.networkZones.read`, and `okta.groups.read`. This is not a grant list. The verified sources do not map these scopes to individual Terraform resources. Verify the minimum grants for the configuration in a development org before rollout.
+- Terraform uses an API service app with the OAuth 2.0 client credentials flow. Register the public key on the app and supply the private key to Terraform. Request only the scopes granted to the app and needed for the managed configuration. See [Okta's Terraform access guide](https://developer.okta.com/docs/guides/terraform-design-access-security/main/) and the [provider documentation](https://registry.terraform.io/providers/okta/okta/latest/docs).
+- Grant the service app these [OAuth scopes](https://developer.okta.com/docs/api/oauth2/), which cover the module's resources: `okta.groups.manage`, `okta.roles.manage`, `okta.policies.manage`, `okta.networkZones.manage`, `okta.threatInsights.manage` and `okta.authenticators.manage`.
+- [Assign an admin role to the service app](https://developer.okta.com/docs/guides/implement-oauth-for-okta-serviceapp/main/) as well. The module assigns `SUPER_ADMIN` to a group and manages org-wide policies, so the app's role must cover those operations.
+- The module manages the FIDO2 (WebAuthn) authenticator with `okta_authenticator`. If the org already has it, import it before the first apply.
+- The IP blocklist blocks requests before authentication. A wrong CIDR can lock out admins, including break-glass accounts. Check every range against admin egress addresses.
 - The [System Log endpoint](https://developer.okta.com/docs/api/openapi/okta-management/management/tags/systemlog/other/listlogevents) requires `okta.logs.read`. The script uses an existing token; it does not obtain one.
 
 ## Design
@@ -70,4 +73,4 @@ Use a recent time range for your org. `--limit` sets the page size, not the tota
 
 - CI has never applied the module to a live org. Validation and mocked log queries do not verify tenant behavior or service app permissions.
 - Detection thresholds are untuned. Review event volume and false positives in your org before alerting.
-- Provider resource docs were read from the master branch, which may be ahead of release `8.0.0`. Check the [provider release listing](https://registry.terraform.io/v1/providers/okta/okta) and verify arguments against the pinned version before release.
+- The provider is pinned to `~> 8.0`. The `okta_policy_*` resources take `groups_included` only, so the break-glass group is kept out of the policies by never adding its accounts to the admin group.

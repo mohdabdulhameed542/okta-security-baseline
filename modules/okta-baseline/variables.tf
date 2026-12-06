@@ -10,7 +10,7 @@ variable "admin_group_name" {
 
 variable "break_glass_group_name" {
   type        = string
-  description = "Name of the group for emergency access accounts. The module creates the group only and assigns no role to it."
+  description = "Name of the group for emergency access accounts. The module creates the group only: no role, no policy. Keep these accounts out of the admin group so the baseline policies do not apply to them."
 
   validation {
     condition     = length(trimspace(var.break_glass_group_name)) > 0
@@ -75,7 +75,7 @@ variable "password_max_lockout_attempts" {
 
 variable "blocked_ip_cidrs" {
   type        = list(string)
-  description = "CIDR ranges for the IP blocklist network zone. The zone is created only when this list is not empty."
+  description = "CIDR ranges for the IP blocklist network zone, created only when the list is not empty. Warning: a wrong range can lock out admins and break-glass accounts, so check each one against admin egress addresses."
   default     = []
 
   validation {
@@ -86,7 +86,7 @@ variable "blocked_ip_cidrs" {
 
 variable "threat_insight_action" {
   type        = string
-  description = "ThreatInsight mode. log records suspicious requests, block records and blocks them."
+  description = "ThreatInsight mode. log maps to the provider action audit and logs suspicious requests. block maps to the provider action block and logs and enforces by threat level."
   default     = "log"
 
   validation {

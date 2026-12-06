@@ -3,6 +3,12 @@ locals {
     log   = "audit"
     block = "block"
   }
+
+  admin_password_rule = {
+    change              = "ALLOW"
+    reset               = "ALLOW"
+    self_service_unlock = "DENY"
+  }
 }
 
 resource "okta_group" "admins" {
@@ -12,7 +18,7 @@ resource "okta_group" "admins" {
 
 resource "okta_group" "break_glass" {
   name        = var.break_glass_group_name
-  description = "Emergency access accounts. This module assigns no role to this group."
+  description = "Emergency access accounts. This module assigns no role and attaches no policy to this group."
 }
 
 resource "okta_group_role" "admins" {
@@ -20,6 +26,10 @@ resource "okta_group_role" "admins" {
   role_type = "SUPER_ADMIN"
 }
 
+# The okta_policy_* resources in provider 8.x accept groups_included only, with no
+# groups_excluded argument. Each policy below applies to the admin group alone, so the
+# break-glass group is outside every policy as long as its accounts are not members of
+# the admin group. See docs/hardening.md.
 resource "okta_policy_password" "admins" {
   name                          = "Baseline admin password"
   auth_provider                 = "OKTA"
@@ -33,12 +43,23 @@ resource "okta_policy_password" "admins" {
 resource "okta_policy_rule_password" "admins" {
   name            = "Baseline admin password rule"
   policy_id       = okta_policy_password.admins.id
-  password_change = "ALLOW" # pragma: allowlist secret
-  password_reset  = "ALLOW" # pragma: allowlist secret
-  password_unlock = "DENY"  # pragma: allowlist secret
+  password_change = local.admin_password_rule.change
+  password_reset  = local.admin_password_rule.reset
+  password_unlock = local.admin_password_rule.self_service_unlock
 }
 
-# Enrollment does not require a phishing-resistant factor at Admin Console sign-in.
+# The FIDO2 (WebAuthn) authenticator must be active before the enrollment policy can
+# require it. Key "webauthn" identifies it. If the org already has this authenticator,
+# import it first: terraform import okta_authenticator.webauthn <authenticator_id>
+# https://registry.terraform.io/providers/okta/okta/latest/docs/resources/authenticator
+resource "okta_authenticator" "webauthn" {
+  key    = "webauthn"
+  name   = "FIDO2 (WebAuthn)"
+  status = "ACTIVE"
+}
+
+# This policy controls enrollment. Requiring a phishing-resistant factor at Admin Console
+# sign-in is a separate app sign-in policy setting.
 # https://help.okta.com/oie/en-us/content/topics/security/mfa/mfa-enable-admins.htm
 resource "okta_policy_mfa" "admins" {
   name            = "Baseline admin authenticator enrollment"
@@ -53,11 +74,13 @@ resource "okta_policy_mfa" "admins" {
   okta_verify = {
     enroll = "OPTIONAL"
   }
+
+  depends_on = [okta_authenticator.webauthn]
 }
 
-# This resource manages the Classic global session policy. Verify support alongside
-# Identity Engine enrollment and review policy order in a test org before applying.
-# https://registry.terraform.io/providers/okta/okta/latest/docs/resources/policy_signon
+# okta_policy_signon manages the global session policy (policy type OKTA_SIGN_ON), which
+# Identity Engine orgs also use. Policy order is set by priority, so review it after apply.
+# https://developer.okta.com/docs/api/openapi/okta-management/management/tag/Policy/
 resource "okta_policy_signon" "admins" {
   name            = "Baseline admin global session"
   groups_included = [okta_group.admins.id]
@@ -83,6 +106,8 @@ resource "okta_policy_rule_signon" "admins" {
   }
 }
 
+# Warning: a wrong CIDR here blocks sign-in from those addresses before authentication,
+# including admins and break-glass accounts. Check every range against admin egress IPs.
 resource "okta_network_zone" "blocklist" {
   count = length(var.blocked_ip_cidrs) > 0 ? 1 : 0
 

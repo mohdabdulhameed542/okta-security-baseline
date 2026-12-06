@@ -20,6 +20,6 @@ Severity is the triage priority this repo assigns. It is not the LogEvent `sever
 
 - Filter syntax: https://developer.okta.com/docs/reference/system-log-query/
 - Endpoint and parameters: https://developer.okta.com/docs/api/openapi/okta-management/management/tags/systemlog/other/listlogevents
-- The `or` and `not` keywords are not confirmed in the query guide, so detections with several event types use one query per event type.
-- Retention is assumed to be 90 days. Poll with ascending sort and follow the next Link header.
+- The query guide documents `eq`, `ne`, `sw`, `co`, `ew` and `and`. Detections with several event types therefore use one query per event type. `scripts/query_system_log.py` sends `--filter` unchanged, so an expression with `or` or parentheses reaches Okta exactly as typed.
+- The System Log returns events from the last 90 days. Poll with ascending sort and follow the next Link header.
 - Late-arriving events can make bounded queries incomplete. Re-query overlapping windows.
