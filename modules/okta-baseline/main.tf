@@ -37,6 +37,7 @@ resource "okta_policy_password" "admins" {
   password_min_length           = var.password_min_length
   password_history_count        = var.password_history_count
   password_max_lockout_attempts = var.password_max_lockout_attempts
+  priority                      = var.password_policy_priority
   status                        = "ACTIVE"
 }
 
@@ -50,12 +51,17 @@ resource "okta_policy_rule_password" "admins" {
 
 # The FIDO2 (WebAuthn) authenticator must be active before the enrollment policy can
 # require it. Key "webauthn" identifies it. If the org already has this authenticator,
-# import it first: terraform import okta_authenticator.webauthn <authenticator_id>
+# create acts as a soft import: the existing authenticator is adopted, not recreated.
+# Delete only deactivates it, which affects the whole org, so prevent_destroy guards it.
 # https://registry.terraform.io/providers/okta/okta/latest/docs/resources/authenticator
 resource "okta_authenticator" "webauthn" {
   key    = "webauthn"
   name   = "FIDO2 (WebAuthn)"
   status = "ACTIVE"
+
+  lifecycle {
+    prevent_destroy = true
+  }
 }
 
 # This policy controls enrollment. Requiring a phishing-resistant factor at Admin Console
@@ -65,6 +71,7 @@ resource "okta_policy_mfa" "admins" {
   name            = "Baseline admin authenticator enrollment"
   groups_included = [okta_group.admins.id]
   is_oie          = true
+  priority        = var.mfa_policy_priority
   status          = "ACTIVE"
 
   webauthn = {
@@ -79,11 +86,12 @@ resource "okta_policy_mfa" "admins" {
 }
 
 # okta_policy_signon manages the global session policy (policy type OKTA_SIGN_ON), which
-# Identity Engine orgs also use. Policy order is set by priority, so review it after apply.
+# Identity Engine orgs also use. Policy order is set by priority; see signon_policy_priority.
 # https://developer.okta.com/docs/api/openapi/okta-management/management/tag/Policy/
 resource "okta_policy_signon" "admins" {
   name            = "Baseline admin global session"
   groups_included = [okta_group.admins.id]
+  priority        = var.signon_policy_priority
   status          = "ACTIVE"
 }
 

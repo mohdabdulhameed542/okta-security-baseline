@@ -1,29 +1,37 @@
 # OKTA004 MFA factor reset or deactivated
 
 ## What it detects
-All factors of a user were reset ([user.mfa.factor.reset_all](https://developer.okta.com/docs/reference/api/event-types/)) or one factor was deactivated ([user.mfa.factor.deactivate](https://developer.okta.com/docs/reference/api/event-types/)).
+
+All factors of a user were reset (`user.mfa.factor.reset_all`) or a single factor was deactivated (`user.mfa.factor.deactivate`). Both are listed in the [event type catalog](https://developer.okta.com/docs/reference/api/event-types/).
 
 ## Why it matters
-Resetting factors lets an attacker enroll their own device on a hijacked account. It is a standard step in helpdesk social engineering.
+
+Resetting factors lets an attacker enroll a device of their own on a hijacked account, and it is a routine step in helpdesk social engineering.
 
 ## Filter
+
 `eventType eq "user.mfa.factor.reset_all"`
 
 `eventType eq "user.mfa.factor.deactivate"`
 
-Run one query per event type. Request: `GET /api/v1/logs` on example.okta.com with `filter` and `since`.
+Run one query per event type.
+
+Request: [`GET /api/v1/logs`](https://developer.okta.com/docs/api/openapi/okta-management/management/tags/systemlog/other/listlogevents) on example.okta.com with `filter` and `since` parameters. OAuth scope: `okta.logs.read`.
 
 ## Triage
-- Compare `actor` and `target`: self service or by an admin.
+
+- Compare `actor` with `target` to tell self service from an admin action.
 - Check `client.ipAddress` and `outcome.result`.
-- Look for a following enrollment: [user.mfa.factor.activate](https://developer.okta.com/docs/reference/api/event-types/), and a nearby [user.account.reset_password](https://developer.okta.com/docs/reference/api/event-types/).
-- Check [system.email.mfa_reset_notification.sent_message](https://developer.okta.com/docs/reference/api/event-types/) and ask the user.
+- Look for an enrollment right after (`user.mfa.factor.activate`) and a nearby `user.account.reset_password`.
+- Look for `system.email.mfa_reset_notification.sent_message`, then ask the user.
 
 ## False positives
-- Lost or replaced phone handled by the helpdesk.
-- Authenticator migration.
+
+- A lost or replaced phone handled by the helpdesk.
+- A planned move from one authenticator to another.
 
 ## Response
-- If unexpected, suspend the account and reset the password.
-- Re-enroll factors only after verifying identity out of band.
-- Review sessions started after the reset.
+
+- Suspend the account and reset the password if the reset was unexpected.
+- Re-enroll factors only after identity is verified out of band.
+- Review sessions that started after the reset.

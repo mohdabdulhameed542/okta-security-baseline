@@ -8,7 +8,7 @@ Enable at least two authenticators for the org. At least one must be phishing-re
 
 The provider's `okta_policy_password`, `okta_policy_mfa` and `okta_policy_signon` resources accept `groups_included` and have no `groups_excluded` argument. Each policy in the module applies only to the admin group, so accounts that are not in that group are unaffected. Keep break-glass accounts in the break-glass group and out of the admin group. If you need them under a policy, add them separately.
 
-The enrollment policy requires the FIDO2 (WebAuthn) authenticator to be active. The module manages it with `okta_authenticator`; import an existing one first with `terraform import okta_authenticator.webauthn <authenticator_id>`.
+The enrollment policy requires the FIDO2 (WebAuthn) authenticator to be active. The module manages it with [`okta_authenticator`](https://registry.terraform.io/providers/okta/okta/latest/docs/resources/authenticator). Okta never deletes an authenticator, so creating the resource adopts an existing WebAuthn authenticator and destroying it only deactivates it, which affects the whole org. The module marks it `prevent_destroy`.
 
 Source: [Require MFA for the Admin Console](https://help.okta.com/oie/en-us/content/topics/security/mfa/mfa-enable-admins.htm).
 

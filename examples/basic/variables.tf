@@ -77,3 +77,21 @@ variable "threat_insight_action" {
   description = "ThreatInsight mode: log records suspicious requests; block records and blocks them."
   default     = "log"
 }
+
+variable "password_policy_priority" {
+  type        = number
+  description = "Evaluation priority of the password policy. Null keeps the API default (last)."
+  default     = null
+}
+
+variable "mfa_policy_priority" {
+  type        = number
+  description = "Evaluation priority of the authenticator enrollment policy. Null keeps the API default (last)."
+  default     = null
+}
+
+variable "signon_policy_priority" {
+  type        = number
+  description = "Evaluation priority of the global session policy. Null keeps the API default (last)."
+  default     = null
+}

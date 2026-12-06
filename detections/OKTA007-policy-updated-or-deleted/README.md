@@ -2,33 +2,34 @@
 
 ## What it detects
 
-A policy update or deletion: [policy.lifecycle.update](https://developer.okta.com/docs/reference/api/event-types/) or [policy.lifecycle.delete](https://developer.okta.com/docs/reference/api/event-types/).
+A policy was updated (`policy.lifecycle.update`) or deleted (`policy.lifecycle.delete`). Both are listed in the [event type catalog](https://developer.okta.com/docs/reference/api/event-types/).
 
 ## Why it matters
 
-A policy change can weaken access requirements or disrupt sign-ins. Check whether the change was approved and whether it had the intended effect.
+A policy change can weaken access requirements or break sign-ins.
 
 ## Filter
 
-Run one query per event type:
+`eventType eq "policy.lifecycle.update"`
 
-- `eventType eq "policy.lifecycle.update"`
-- `eventType eq "policy.lifecycle.delete"`
+`eventType eq "policy.lifecycle.delete"`
+
+Run one query per event type.
 
 Request: [`GET /api/v1/logs`](https://developer.okta.com/docs/api/openapi/okta-management/management/tags/systemlog/other/listlogevents) on example.okta.com with `filter` and `since` parameters. OAuth scope: `okta.logs.read`.
 
 ## Triage
 
-- Read `actor.id` and `actor.alternateId` to identify the actor.
-- Check `target` for the affected policy. Review `published` and `outcome.result`.
-- Compare the change with the approved change record and the last known policy configuration.
+- Read `actor.id` and `actor.alternateId` for the actor.
+- Check `target` for the affected policy, then `published` and `outcome.result`.
+- Compare the change with the approved record and the last known configuration.
 
 ## False positives
 
-- An approved policy rollout or rollback.
-- Planned removal of an unused policy.
+- A policy rollout or rollback that went through change control.
+- Removal of a policy nobody uses any more.
 
 ## Response
 
-- If the change was unauthorized, preserve the event and restore the approved policy configuration.
-- Review sign-ins during the change window and investigate other changes by the same actor.
+- For an unauthorized change, keep the event and restore the approved configuration.
+- Review sign-ins during the change window and other changes by the same actor.

@@ -13,8 +13,8 @@ terraform fmt -check -recursive
 for dir in modules/okta-baseline examples/basic; do
   terraform -chdir="$dir" init -backend=false
   terraform -chdir="$dir" validate
-  tflint --chdir="$dir" --init
-  tflint --chdir="$dir"
+  tflint --chdir="$dir" --config="$PWD/.tflint.hcl" --init
+  tflint --chdir="$dir" --config="$PWD/.tflint.hcl"
 done
 
 python3 -m venv .venv
@@ -49,7 +49,7 @@ python3.12 scripts/query_system_log.py \
   --limit 100
 ```
 
-Use a recent time range for your org. `--limit` sets the page size, not the total number of events. The script follows `rel="next"` links and writes one JSON object per line to standard output. Check the exit status before treating the output as complete.
+Use a recent time range for your org. `--limit` sets the page size, not the total number of events. When `--until` is omitted the script uses the current time, so the query ends instead of becoming an [open-ended polling request](https://developer.okta.com/docs/reference/system-log-query/) with endless next links. It follows `rel="next"` links, stops at an empty page, and writes one JSON object per line to standard output. On HTTP 429 it waits until the time in `X-Rate-Limit-Reset` and retries up to three times; see Okta's [rate limit guidance](https://developer.okta.com/docs/reference/rl-best-practices/). Check the exit status before treating the output as complete.
 
 ## Requirements and permissions
 
@@ -58,7 +58,7 @@ Use a recent time range for your org. `--limit` sets the page size, not the tota
 - Terraform uses an API service app with the OAuth 2.0 client credentials flow. Register the public key on the app and supply the private key to Terraform. Request only the scopes granted to the app and needed for the managed configuration. See [Okta's Terraform access guide](https://developer.okta.com/docs/guides/terraform-design-access-security/main/) and the [provider documentation](https://registry.terraform.io/providers/okta/okta/latest/docs).
 - Grant the service app these [OAuth scopes](https://developer.okta.com/docs/api/oauth2/), which cover the module's resources: `okta.groups.manage`, `okta.roles.manage`, `okta.policies.manage`, `okta.networkZones.manage`, `okta.threatInsights.manage` and `okta.authenticators.manage`.
 - [Assign an admin role to the service app](https://developer.okta.com/docs/guides/implement-oauth-for-okta-serviceapp/main/) as well. The module assigns `SUPER_ADMIN` to a group and manages org-wide policies, so the app's role must cover those operations.
-- The module manages the FIDO2 (WebAuthn) authenticator with `okta_authenticator`. If the org already has it, import it before the first apply.
+- The module manages the FIDO2 (WebAuthn) authenticator with [`okta_authenticator`](https://registry.terraform.io/providers/okta/okta/latest/docs/resources/authenticator). Creating it adopts an authenticator that already exists in the org. Destroying it only deactivates the authenticator, for the whole org, so the resource sets `prevent_destroy`; remove the module from state or edit that setting before a deliberate teardown.
 - The IP blocklist blocks requests before authentication. A wrong CIDR can lock out admins, including break-glass accounts. Check every range against admin egress addresses.
 - The [System Log endpoint](https://developer.okta.com/docs/api/openapi/okta-management/management/tags/systemlog/other/listlogevents) requires `okta.logs.read`. The script uses an existing token; it does not obtain one.
 
@@ -73,4 +73,6 @@ Use a recent time range for your org. `--limit` sets the page size, not the tota
 
 - CI has never applied the module to a live org. Validation and mocked log queries do not verify tenant behavior or service app permissions.
 - Detection thresholds are untuned. Review event volume and false positives in your org before alerting.
+- Policy evaluation order is not managed unless you set `password_policy_priority`, `mfa_policy_priority` and `signon_policy_priority`. Left at null, each policy is added last, so an existing policy with a broader scope can take precedence. Check the order in the Admin Console after apply.
+- A rate-limited System Log query is retried three times. If the limit persists the script exits nonzero after printing the events it already received, so the saved output can be partial.
 - The provider is pinned to `~> 8.0`. The `okta_policy_*` resources take `groups_included` only, so the break-glass group is kept out of the policies by never adding its accounts to the admin group.

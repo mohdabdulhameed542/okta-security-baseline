@@ -29,4 +29,7 @@ module "okta_baseline" {
   password_max_lockout_attempts   = var.password_max_lockout_attempts
   blocked_ip_cidrs                = var.blocked_ip_cidrs
   threat_insight_action           = var.threat_insight_action
+  password_policy_priority        = var.password_policy_priority
+  mfa_policy_priority             = var.mfa_policy_priority
+  signon_policy_priority          = var.signon_policy_priority
 }

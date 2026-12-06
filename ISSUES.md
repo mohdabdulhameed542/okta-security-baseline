@@ -1,25 +1,30 @@
 # Good first issues
 
-## Test that pagination rejects links outside the org
+## Add a `--q` option to the log query script
 
-- Labels: `good first issue`, `tests`
-- Description: Add a mocked System Log page whose next link points to another origin.
-- Acceptance criteria: The first page is printed, the command exits nonzero, and the mocked client records exactly one request.
+Labels: `good first issue`, `enhancement`
 
-## Test invalid System Log response shapes
+The List log events endpoint accepts a `q` keyword parameter next to `filter`. Expose it as `--q`, send it URL-encoded, and add one test in `tests/test_query_system_log.py` that checks the parameter on the first request. Mention it in the README query example.
 
-- Labels: `good first issue`, `tests`
-- Description: Cover a response with a top-level object and an array containing a non-object event.
-- Acceptance criteria: Both cases exit nonzero, report the response shape error on standard error, and produce no standard output.
+## Write to a file only after a query succeeds
 
-## Document how to handle a rate-limited export
+Labels: `good first issue`, `enhancement`
 
-- Labels: `good first issue`, `documentation`
-- Description: Add a short troubleshooting note for a System Log query that stops with HTTP 429.
-- Acceptance criteria: Link to the official query guide, explain that saved output may be partial, and show how to rerun a bounded query without appending to the partial file.
+Add `--output PATH`. Events are collected in a temporary file next to the target and renamed over it only when the script exits 0, so a failed run never leaves a partial export.
 
-## Test the page-size boundaries
+Done when:
 
-- Labels: `good first issue`, `tests`
-- Description: Add parameterized CLI tests for `--limit`.
-- Acceptance criteria: Values `0` and `1000` reach the mocked request unchanged. Values `-1` and `1001` produce an argparse error before any request.
+1. A mocked run that ends in HTTP 500 leaves no output file.
+2. A mocked run that succeeds produces the same lines as standard output.
+
+## Reject catch-all CIDRs in `blocked_ip_cidrs`
+
+Labels: `good first issue`, `terraform`
+
+A blocklist entry of `0.0.0.0/0` or `::/0` would block every sign-in, break-glass accounts included. Extend the validation in `modules/okta-baseline/variables.tf` so those ranges fail `terraform validate` with a clear message, and keep the existing CIDR check.
+
+## Document the module inputs
+
+Labels: `good first issue`, `documentation`
+
+Create `modules/okta-baseline/README.md` with a table of every input, its type, default and the Okta setting it controls, plus the outputs. Link each row to the provider resource page. Keep the table in the same order as `variables.tf`.

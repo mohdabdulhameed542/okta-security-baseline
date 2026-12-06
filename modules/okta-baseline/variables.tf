@@ -94,3 +94,21 @@ variable "threat_insight_action" {
     error_message = "threat_insight_action must be log or block."
   }
 }
+
+variable "password_policy_priority" {
+  type        = number
+  description = "Evaluation priority of the password policy. Null leaves the provider and API default, which places the policy last. The provider rejects an invalid priority."
+  default     = null
+}
+
+variable "mfa_policy_priority" {
+  type        = number
+  description = "Evaluation priority of the authenticator enrollment policy. Null leaves the provider and API default, which places the policy last. The provider rejects an invalid priority."
+  default     = null
+}
+
+variable "signon_policy_priority" {
+  type        = number
+  description = "Evaluation priority of the global session policy. Null leaves the provider and API default, which places the policy last. The provider rejects an invalid priority."
+  default     = null
+}

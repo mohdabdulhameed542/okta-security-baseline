@@ -2,15 +2,15 @@
 
 ## What it detects
 
-A network zone was created, updated, deleted, activated, deactivated, added to the blocklist, or removed from the blocklist: [zone.create](https://developer.okta.com/docs/reference/api/event-types/), [zone.update](https://developer.okta.com/docs/reference/api/event-types/), [zone.delete](https://developer.okta.com/docs/reference/api/event-types/), [zone.activate](https://developer.okta.com/docs/reference/api/event-types/), [zone.deactivate](https://developer.okta.com/docs/reference/api/event-types/), [zone.make_blacklist](https://developer.okta.com/docs/reference/api/event-types/), or [zone.remove_blacklist](https://developer.okta.com/docs/reference/api/event-types/).
+A network zone was created, updated, deleted, activated, deactivated, added to the blocklist or removed from it. The event types are `zone.create`, `zone.update`, `zone.delete`, `zone.activate`, `zone.deactivate`, `zone.make_blacklist` and `zone.remove_blacklist`, all in the [event type catalog](https://developer.okta.com/docs/reference/api/event-types/).
 
 ## Why it matters
 
-A zone change can admit traffic that should be blocked or block traffic that should be admitted.
+A zone change can admit traffic that should be blocked, or block traffic that should be admitted.
 
 ## Filter
 
-Run one query per event type:
+One query per event type:
 
 - `eventType eq "zone.create"`
 - `eventType eq "zone.update"`
@@ -24,9 +24,9 @@ Request: [`GET /api/v1/logs`](https://developer.okta.com/docs/api/openapi/okta-m
 
 ## Triage
 
-- Read `actor.id` and `actor.alternateId` to identify the actor.
-- Check `target` for the affected zone. Review `published` and `outcome.result`.
-- Compare the zone with its approved configuration and identify policies that use it.
+- Read `actor.id` and `actor.alternateId` for the actor.
+- Check `target` for the zone, then `published` and `outcome.result`.
+- Compare the zone with its approved ranges and list the policies that reference it.
 
 ## False positives
 
@@ -35,5 +35,5 @@ Request: [`GET /api/v1/logs`](https://developer.okta.com/docs/api/openapi/okta-m
 
 ## Response
 
-- If the change was unauthorized, preserve the event and restore the approved zone configuration.
-- Review access during the change window for policies that use the zone.
+- For an unauthorized change, keep the event and restore the approved zone.
+- Review access during the change window for the policies that use the zone.

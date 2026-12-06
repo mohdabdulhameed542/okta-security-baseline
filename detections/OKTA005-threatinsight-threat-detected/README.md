@@ -1,27 +1,33 @@
 # OKTA005 ThreatInsight threat detected
 
 ## What it detects
-ThreatInsight judged a request high threat: [security.threat.detected](https://developer.okta.com/docs/reference/api/event-types/). The event has no username.
+
+ThreatInsight judged a request high threat (`security.threat.detected`, listed in the [event type catalog](https://developer.okta.com/docs/reference/api/event-types/)). The event carries no username.
 
 ## Why it matters
-It marks credential stuffing or password spraying from IPs Okta rates as malicious. The `outcome.result` shows whether the request was denied, rate limited or allowed (DENY, RATE_LIMIT, ALLOW per the ThreatInsight help page).
+
+It marks credential stuffing or password spraying from IP addresses Okta rates as malicious. `outcome.result` shows whether the request was denied, rate limited or allowed (DENY, RATE_LIMIT, ALLOW per the ThreatInsight help page).
 
 ## Filter
+
 `eventType eq "security.threat.detected"`
 
-Request: `GET /api/v1/logs` on example.okta.com with `filter` and `since` parameters.
+Request: [`GET /api/v1/logs`](https://developer.okta.com/docs/api/openapi/okta-management/management/tags/systemlog/other/listlogevents) on example.okta.com with `filter` and `since` parameters. OAuth scope: `okta.logs.read`.
 
 ## Triage
+
 - Read `outcome.result` and `client.ipAddress`.
-- Find sign-ins from that IP: `eventType eq "user.session.start" and client.ipAddress eq "<ip-address>"`.
-- Look for success among them. `debugContext.debugData.threatSuspected` holds the string `true` on flagged sign-ins, but debugData keys can change.
-- Check whether ThreatInsight runs in audit or enforce mode.
+- Find sign-ins from that address: `eventType eq "user.session.start" and client.ipAddress eq "<ip-address>"`.
+- Look for successes among them. `debugContext.debugData.threatSuspected` holds the string `true` on flagged sign-ins, but debugData keys can change.
+- Find out whether ThreatInsight runs in audit or enforce mode.
 
 ## False positives
-- Trusted corporate or partner IPs not set as exempt zones.
-- Security scanners run against the tenant.
+
+- Trusted corporate or partner addresses that are not exempt zones.
+- Security scanners aimed at the tenant.
 
 ## Response
-- If any sign-in from the IP succeeded, treat that account as compromised.
-- Move ThreatInsight from log only to enforcement after exempting trusted zones.
-- Add the IP to a blocklist network zone if needed.
+
+- Treat any account with a successful sign-in from the address as compromised.
+- After exempting trusted zones, switch ThreatInsight from log only to enforcement.
+- Put the address in a blocklist network zone if it keeps returning.

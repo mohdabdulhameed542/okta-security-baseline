@@ -6,7 +6,12 @@ Notable changes to this project are documented here.
 
 ### Added
 
-- Terraform baseline module and OAuth service app example.
-- System Log detection drafts `OKTA001` through `OKTA009`.
-- System Log query tool with pagination and JSON Lines output.
-- Offline tests, CI checks, and Okta hardening guidance.
+- `modules/okta-baseline`: admin and break-glass groups, password, authenticator enrollment and global session policies, ThreatInsight settings and an optional IP blocklist zone. Policy priorities are optional inputs.
+- `examples/basic`, a call to the module that authenticates as an OAuth service app.
+- Detection write-ups `OKTA001` to `OKTA009` for admin role grants, API token creation, MFA resets, ThreatInsight, policy and network zone changes, and proxied sign-ins.
+- `scripts/query_system_log.py`, which writes System Log events as JSON Lines. It defaults `--until` to the current time, stops at an empty page, refuses next links to another origin and retries HTTP 429 up to three times.
+- Offline pytest suite, CI for Terraform and Python, and `docs/hardening.md`.
+
+### Changed
+
+- The WebAuthn authenticator resource sets `prevent_destroy`, because destroying it deactivates the authenticator for the whole org.

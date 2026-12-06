@@ -22,6 +22,7 @@ Official pages behind the settings, resources and queries in this repository. Ex
 ## System Log
 
 - [List log events](https://developer.okta.com/docs/api/openapi/okta-management/management/tags/systemlog/other/listlogevents): `GET /api/v1/logs`, scope `okta.logs.read`. Parameters: `since`, `until`, `after`, `filter`, `q`, `limit` (0 to 1000, default 100) and `sortOrder`. Pagination follows the `Link` header.
-- [System Log query guide](https://developer.okta.com/docs/reference/system-log-query/): filter operators `eq`, `ne`, `sw`, `co`, `ew` and `and`; events from the last 90 days; polling needs ascending order; each query times out after 30 seconds.
+- [System Log query guide](https://developer.okta.com/docs/reference/system-log-query/): filter operators `eq`, `ne`, `sw`, `co`, `ew` and `and`; events from the last 90 days; a request without `until` is a polling request with endless next links, so the script sets it; each query times out after 30 seconds.
 - [LogEvent object](https://developer.okta.com/okta-sdk-nodejs/jsdocs/LogEvent.html): `actor`, `client`, `outcome`, `securityContext`, `target`, `debugContext` and the other top-level fields.
 - [Event type catalog](https://developer.okta.com/docs/reference/api/event-types/): every `eventType` string used in `detections/`.
+- [Rate limit best practices](https://developer.okta.com/docs/reference/rl-best-practices/): `X-Rate-Limit-Reset` is the UTC epoch time in seconds at which the limit resets; retry 429 responses with backoff.
