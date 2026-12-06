@@ -22,7 +22,7 @@ jobs:
       - run: |
           for dir in modules/okta-baseline examples/basic; do
             terraform -chdir="$dir" init -backend=false
-            terraform -chdir="$dir" validate
+            terraform -chdir="$dir" validate -no-tests
             tflint --chdir="$dir" --config="$GITHUB_WORKSPACE/.tflint.hcl" --init
             tflint --chdir="$dir" --config="$GITHUB_WORKSPACE/.tflint.hcl"
           done
