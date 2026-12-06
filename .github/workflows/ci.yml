@@ -27,6 +27,9 @@ jobs:
             tflint --chdir="$dir" --config="$GITHUB_WORKSPACE/.tflint.hcl"
           done
         shell: bash
+      - name: Variable validation tests (mock provider needs Terraform 1.7 or later)
+        if: matrix.terraform != '1.6.0'
+        run: terraform -chdir=modules/okta-baseline test
 
   python:
     runs-on: ubuntu-latest

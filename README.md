@@ -53,7 +53,7 @@ Use a recent time range for your org. `--limit` sets the page size, not the tota
 
 ## Requirements and permissions
 
-- Local checks need Terraform 1.6 or later, TFLint, Python 3.12 or later, and the packages in `requirements-dev.txt`. The query script uses only the Python standard library.
+- Local checks need Terraform 1.6 or later, TFLint, Python 3.12 or later, and the packages in `requirements-dev.txt`. `terraform test` in `modules/okta-baseline` needs Terraform 1.7 or later for its mock provider. The query script uses only the Python standard library.
 - Terraform plan and apply and live log queries need a real Okta Identity Engine org.
 - Terraform uses an API service app with the OAuth 2.0 client credentials flow. Register the public key on the app and supply the private key to Terraform. Request only the scopes granted to the app and needed for the managed configuration. See [Okta's Terraform access guide](https://developer.okta.com/docs/guides/terraform-design-access-security/main/) and the [provider documentation](https://registry.terraform.io/providers/okta/okta/latest/docs).
 - Grant the service app these [OAuth scopes](https://developer.okta.com/docs/api/oauth2/), which cover the module's resources: `okta.groups.manage`, `okta.roles.manage`, `okta.policies.manage`, `okta.networkZones.manage`, `okta.threatInsights.manage` and `okta.authenticators.manage`.
