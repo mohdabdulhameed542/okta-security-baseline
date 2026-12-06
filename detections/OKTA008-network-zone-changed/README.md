@@ -6,7 +6,7 @@ A network zone was created, updated, deleted, activated, deactivated, added to t
 
 ## Why it matters
 
-A zone change can admit traffic that should be blocked, or block traffic that should be admitted.
+An attacker with admin access can remove a hostile range from a blocklist zone, or add their own egress to a zone that sign-on policies treat as trusted and so prompt less for MFA. A mistaken edit to a blocklist zone can block admin egress before authentication.
 
 ## Filter
 

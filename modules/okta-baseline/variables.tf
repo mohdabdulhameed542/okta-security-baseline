@@ -82,6 +82,11 @@ variable "blocked_ip_cidrs" {
     condition     = alltrue([for cidr in var.blocked_ip_cidrs : can(cidrhost(cidr, 0))])
     error_message = "Every entry in blocked_ip_cidrs must be a valid CIDR range."
   }
+
+  validation {
+    condition     = alltrue([for cidr in var.blocked_ip_cidrs : !can(cidrhost(cidr, 0)) || split("/", cidr)[1] != "0"])
+    error_message = "blocked_ip_cidrs must not contain a /0 range such as 0.0.0.0/0 or ::/0, which would block every sign-in."
+  }
 }
 
 variable "threat_insight_action" {

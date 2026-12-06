@@ -17,14 +17,6 @@ Done when:
 1. A mocked run that ends in HTTP 500 leaves no output file.
 2. A mocked run that succeeds produces the same lines as standard output.
 
-## Reject catch-all CIDRs in `blocked_ip_cidrs`
-
-Labels: `good first issue`, `terraform`
-
-A blocklist entry of `0.0.0.0/0` or `::/0` would block every sign-in, break-glass accounts included. Extend the validation in `modules/okta-baseline/variables.tf` so those ranges fail with a clear message, and keep the existing CIDR check.
-
-Acceptance is a `terraform test` file (`.tftest.hcl`) that runs with explicit variable values: each prohibited range (`0.0.0.0/0` and `::/0`) fails variable validation, and a permitted range passes.
-
 ## Document the module inputs
 
 Labels: `good first issue`, `documentation`
