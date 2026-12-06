@@ -1,0 +1,14 @@
+org_name    = "example"
+base_url    = "okta.com"
+client_id   = "0oa00000000000000000"
+private_key = "./example-private-key.pem"
+
+# Verify the required grants in a test org. The per-resource scope mapping is not confirmed.
+# https://developer.okta.com/docs/api/oauth2/
+scopes = [
+  "okta.groups.manage",
+  "okta.networkZones.manage",
+  "okta.policies.manage",
+  "okta.roles.manage",
+  "okta.threatInsights.manage",
+]

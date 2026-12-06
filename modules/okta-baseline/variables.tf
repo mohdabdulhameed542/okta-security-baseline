@@ -1,0 +1,96 @@
+variable "admin_group_name" {
+  type        = string
+  description = "Name of the group that receives the SUPER_ADMIN role."
+
+  validation {
+    condition     = length(trimspace(var.admin_group_name)) > 0
+    error_message = "admin_group_name must not be empty."
+  }
+}
+
+variable "break_glass_group_name" {
+  type        = string
+  description = "Name of the group for emergency access accounts. The module creates the group only and assigns no role to it."
+
+  validation {
+    condition     = length(trimspace(var.break_glass_group_name)) > 0
+    error_message = "break_glass_group_name must not be empty."
+  }
+}
+
+variable "global_session_lifetime_minutes" {
+  type        = number
+  description = "Maximum global session lifetime in minutes. Okta HealthInsight recommends two hours or less."
+  default     = 120
+
+  validation {
+    condition     = var.global_session_lifetime_minutes >= 1 && var.global_session_lifetime_minutes <= 120
+    error_message = "global_session_lifetime_minutes must be between 1 and 120."
+  }
+}
+
+variable "global_session_idle_minutes" {
+  type        = number
+  description = "Global session idle timeout in minutes. Must not exceed global_session_lifetime_minutes."
+  default     = 30
+
+  validation {
+    condition     = var.global_session_idle_minutes >= 1 && var.global_session_idle_minutes <= 120
+    error_message = "global_session_idle_minutes must be between 1 and 120."
+  }
+}
+
+variable "password_min_length" {
+  type        = number
+  description = "Minimum password length."
+  default     = 14
+
+  validation {
+    condition     = var.password_min_length >= 8
+    error_message = "password_min_length must be at least 8."
+  }
+}
+
+variable "password_history_count" {
+  type        = number
+  description = "Number of previous passwords that cannot be reused."
+  default     = 24
+
+  validation {
+    condition     = var.password_history_count >= 0
+    error_message = "password_history_count must be 0 or greater."
+  }
+}
+
+variable "password_max_lockout_attempts" {
+  type        = number
+  description = "Failed sign-in attempts before the account is locked."
+  default     = 5
+
+  validation {
+    condition     = var.password_max_lockout_attempts >= 1
+    error_message = "password_max_lockout_attempts must be at least 1. Zero would mean no limit."
+  }
+}
+
+variable "blocked_ip_cidrs" {
+  type        = list(string)
+  description = "CIDR ranges for the IP blocklist network zone. The zone is created only when this list is not empty."
+  default     = []
+
+  validation {
+    condition     = alltrue([for cidr in var.blocked_ip_cidrs : can(cidrhost(cidr, 0))])
+    error_message = "Every entry in blocked_ip_cidrs must be a valid CIDR range."
+  }
+}
+
+variable "threat_insight_action" {
+  type        = string
+  description = "ThreatInsight mode. log records suspicious requests, block records and blocks them."
+  default     = "log"
+
+  validation {
+    condition     = contains(["log", "block"], var.threat_insight_action)
+    error_message = "threat_insight_action must be log or block."
+  }
+}

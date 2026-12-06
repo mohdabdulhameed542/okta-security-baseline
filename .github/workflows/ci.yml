@@ -1,0 +1,36 @@
+name: CI
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  terraform:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: hashicorp/setup-terraform@v4
+      - uses: terraform-linters/setup-tflint@v6
+      - run: terraform fmt -check -recursive
+      - run: |
+          for dir in modules/okta-baseline examples/basic; do
+            terraform -chdir="$dir" init -backend=false
+            terraform -chdir="$dir" validate
+            tflint --chdir="$dir" --config="$GITHUB_WORKSPACE/.tflint.hcl" --init
+            tflint --chdir="$dir" --config="$GITHUB_WORKSPACE/.tflint.hcl"
+          done
+        shell: bash
+
+  python:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - run: python -m pip install -r requirements-dev.txt
+      - run: ruff check
+      - run: ruff format --check
+      - run: mypy --strict scripts tests
+      - run: pytest
