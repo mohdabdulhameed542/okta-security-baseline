@@ -16,9 +16,3 @@ Done when:
 
 1. A mocked run that ends in HTTP 500 leaves no output file.
 2. A mocked run that succeeds produces the same lines as standard output.
-
-## Document the module inputs
-
-Labels: `good first issue`, `documentation`
-
-Create `modules/okta-baseline/README.md` with a table of every input, its type, default and the Okta setting it controls, plus the outputs. Link each row to the provider resource page. Keep the table in the same order as `variables.tf`.

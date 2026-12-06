@@ -16,6 +16,8 @@ for dir in modules/okta-baseline examples/basic; do
   tflint --chdir="$dir" --config="$PWD/.tflint.hcl" --init
   tflint --chdir="$dir" --config="$PWD/.tflint.hcl"
 done
+# Needs Terraform 1.7 or later (mock provider).
+terraform -chdir=modules/okta-baseline test
 
 python3 -m venv .venv
 . .venv/bin/activate
