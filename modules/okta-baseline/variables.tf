@@ -84,7 +84,7 @@ variable "blocked_ip_cidrs" {
   }
 
   validation {
-    condition     = alltrue([for cidr in var.blocked_ip_cidrs : !can(cidrhost(cidr, 0)) || split("/", cidr)[1] != "0"])
+    condition     = alltrue([for cidr in var.blocked_ip_cidrs : !can(cidrhost(cidr, 0)) || try(tonumber(split("/", cidr)[1]) > 0, false)])
     error_message = "blocked_ip_cidrs must not contain a /0 range such as 0.0.0.0/0 or ::/0, which would block every sign-in."
   }
 }
