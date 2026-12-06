@@ -12,7 +12,7 @@ A token inherits the permissions of the admin who created it and works without i
 
 `eventType eq "system.api_token.create"`
 
-Request: [`GET /api/v1/logs`](https://developer.okta.com/docs/api/openapi/okta-management/management/tags/systemlog/other/listlogevents) on example.okta.com with `filter` and `since` parameters. OAuth scope: `okta.logs.read`.
+See [Request and scope](../README.md#request-and-scope) for how to send this query.
 
 ## Triage
 

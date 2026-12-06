@@ -16,6 +16,10 @@ Nine detections for the Okta System Log. Each folder has a filter for `GET /api/
 
 Severity is the triage priority this repo assigns. It is not the LogEvent `severity` field.
 
+## Request and scope
+
+Each detection runs as a request to [`GET /api/v1/logs`](https://developer.okta.com/docs/api/openapi/okta-management/management/tags/systemlog/other/listlogevents) on example.okta.com, with the detection's filter in the `filter` parameter and the start of the time range in `since`. The OAuth access token needs the `okta.logs.read` scope.
+
 ## Using the filters
 
 - Filter syntax: https://developer.okta.com/docs/reference/system-log-query/

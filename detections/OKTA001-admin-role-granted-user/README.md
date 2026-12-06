@@ -6,13 +6,13 @@ An admin role was granted to or changed for a user (`user.account.privilege.gran
 
 ## Why it matters
 
-A new admin is the fastest path to full tenant control and a common persistence step after account takeover.
+A new admin is a common persistence step after account takeover. Impact depends on the role granted: Super Administrator gives control of the whole org, while a role scoped to a group or app limits what the new admin can change.
 
 ## Filter
 
 `eventType eq "user.account.privilege.grant"`
 
-Request: [`GET /api/v1/logs`](https://developer.okta.com/docs/api/openapi/okta-management/management/tags/systemlog/other/listlogevents) on example.okta.com with `filter` and `since` parameters. OAuth scope: `okta.logs.read`.
+Run this filter as described in [Request and scope](../README.md#request-and-scope).
 
 ## Triage
 
@@ -29,5 +29,5 @@ Request: [`GET /api/v1/logs`](https://developer.okta.com/docs/api/openapi/okta-m
 ## Response
 
 - If unapproved, remove the role in the Admin Console and look for a matching `user.account.privilege.revoke`.
-- Filter on the actor's `actor.id` to review everything done in the same session.
+- Filter on `authenticationContext.externalSessionId` to review everything done in the same session. If that field is empty, filter on `actor.id` within a time window as a broader fallback.
 - If the actor did not make the grant, treat that account as compromised.

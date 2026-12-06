@@ -16,7 +16,7 @@ A policy change can weaken access requirements or break sign-ins.
 
 Run one query per event type.
 
-Request: [`GET /api/v1/logs`](https://developer.okta.com/docs/api/openapi/okta-management/management/tags/systemlog/other/listlogevents) on example.okta.com with `filter` and `since` parameters. OAuth scope: `okta.logs.read`.
+Request and scope details are in the [detections README](../README.md#request-and-scope).
 
 ## Triage
 

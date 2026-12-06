@@ -16,7 +16,7 @@ Resetting factors lets an attacker enroll a device of their own on a hijacked ac
 
 Run one query per event type.
 
-Request: [`GET /api/v1/logs`](https://developer.okta.com/docs/api/openapi/okta-management/management/tags/systemlog/other/listlogevents) on example.okta.com with `filter` and `since` parameters. OAuth scope: `okta.logs.read`.
+Details of the System Log request and the required scope are in the [detections overview](../README.md#request-and-scope).
 
 ## Triage
 

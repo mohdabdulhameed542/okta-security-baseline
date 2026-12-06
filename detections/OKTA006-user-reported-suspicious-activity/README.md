@@ -12,7 +12,7 @@ The user received a notification for something they did not do, which is direct 
 
 `eventType eq "user.account.report_suspicious_activity_by_enduser"`
 
-Request: [`GET /api/v1/logs`](https://developer.okta.com/docs/api/openapi/okta-management/management/tags/systemlog/other/listlogevents) on example.okta.com with `filter` and `since` parameters. OAuth scope: `okta.logs.read`.
+The request format and OAuth scope are covered in the [common request section](../README.md#request-and-scope).
 
 ## Triage
 

@@ -12,7 +12,7 @@ It marks credential stuffing or password spraying from IP addresses Okta rates a
 
 `eventType eq "security.threat.detected"`
 
-Request: [`GET /api/v1/logs`](https://developer.okta.com/docs/api/openapi/okta-management/management/tags/systemlog/other/listlogevents) on example.okta.com with `filter` and `since` parameters. OAuth scope: `okta.logs.read`.
+To send this filter, follow [Request and scope](../README.md#request-and-scope).
 
 ## Triage
 

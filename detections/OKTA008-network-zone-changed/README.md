@@ -20,7 +20,7 @@ One query per event type:
 - `eventType eq "zone.make_blacklist"`
 - `eventType eq "zone.remove_blacklist"`
 
-Request: [`GET /api/v1/logs`](https://developer.okta.com/docs/api/openapi/okta-management/management/tags/systemlog/other/listlogevents) on example.okta.com with `filter` and `since` parameters. OAuth scope: `okta.logs.read`.
+For the endpoint and token scope, read [Request and scope](../README.md#request-and-scope).
 
 ## Triage
 

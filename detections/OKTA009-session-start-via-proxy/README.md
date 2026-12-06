@@ -14,7 +14,7 @@ A proxy can hide where a sign-in attempt came from, but the flag alone does not 
 
 After retrieval, keep only events where `securityContext.isProxy` is boolean `true`. The [query guide](https://developer.okta.com/docs/reference/system-log-query/) lists no server-side filter for this field.
 
-Request: [`GET /api/v1/logs`](https://developer.okta.com/docs/api/openapi/okta-management/management/tags/systemlog/other/listlogevents) on example.okta.com with `filter` and `since` parameters. OAuth scope: `okta.logs.read`.
+The [shared request explanation](../README.md#request-and-scope) covers the System Log call and its scope.
 
 ## Triage
 

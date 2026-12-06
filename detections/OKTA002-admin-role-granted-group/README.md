@@ -12,7 +12,7 @@ Every current and future member of the group inherits the role, so one grant can
 
 `eventType eq "group.privilege.grant"`
 
-Request: [`GET /api/v1/logs`](https://developer.okta.com/docs/api/openapi/okta-management/management/tags/systemlog/other/listlogevents) on example.okta.com with `filter` and `since` parameters. OAuth scope: `okta.logs.read`.
+The endpoint call and token scope are explained in the [shared request notes](../README.md#request-and-scope).
 
 ## Triage
 
